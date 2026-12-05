@@ -1,0 +1,207 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Daymark Tasks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Layout: view rail on the left, one task column; rail becomes a chip row on phones */
+:root{--bg:#f2f5f4;--surface:#fff;--ink:#14231f;--muted:#5b6d68;--line:#d9e2df;--accent:#0f6b57;--on:#fff;--soft:#e0efea;--high:#b3321f;--med:#8f5b00;
+--display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;--body:"Figtree",ui-sans-serif,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1614;--surface:#16211e;--ink:#e6efec;--muted:#93a7a1;--line:#2a3a36;--accent:#5cc9ac;--on:#08211a;--soft:#1c332d;--high:#ff8b78;--med:#e9b457;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1614;--surface:#16211e;--ink:#e6efec;--muted:#93a7a1;--line:#2a3a36;--accent:#5cc9ac;--on:#08211a;--soft:#1c332d;--high:#ff8b78;--med:#e9b457;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+.app{max-width:960px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px}
+h1,h2{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:22px;margin-bottom:18px}
+h2{font-size:32px;line-height:1.15;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;border-radius:8px;padding:7px 12px}
+input,select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0;max-width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:var(--on);font-weight:600}
+nav{display:flex;flex-direction:column;gap:2px;min-width:0}
+nav button{display:flex;justify-content:space-between;gap:10px;text-align:left;white-space:nowrap}
+nav button[aria-current="true"]{background:var(--soft);font-weight:600}
+nav small{color:var(--muted);font-variant-numeric:tabular-nums}
+nav .label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:16px 12px 4px}
+main{min-width:0;display:flex;flex-direction:column;gap:16px}
+.sub{color:var(--muted)}
+progress{width:100%;height:6px;appearance:none;border:0;border-radius:3px;overflow:hidden;background:var(--line)}
+progress::-webkit-progress-bar{background:var(--line)}
+progress::-webkit-progress-value{background:var(--accent)}
+progress::-moz-progress-bar{background:var(--accent)}
+.add{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;gap:8px}
+.add #title{flex:1 1 100%;font-size:17px}
+.add #project{flex:1 1 130px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools input{flex:1 1 180px}
+ul{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;padding:12px 14px;align-items:start}
+li+li{border-top:1px solid var(--line)}
+li input[type=checkbox]{width:20px;height:20px;margin-top:2px;accent-color:var(--accent)}
+.name{overflow-wrap:anywhere;font-weight:500}
+.done .name{text-decoration:line-through;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--muted)}
+.meta .high,.late{color:var(--high);font-weight:600}
+.meta .medium{color:var(--med);font-weight:600}
+.notes{font-size:13px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.acts{display:flex}
+.acts button{font-size:13px;color:var(--muted);padding:4px 8px}
+.edit{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.edit .wide{flex:1 1 100%}
+.empty{text-align:center;padding:36px 16px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+.empty button{margin-top:10px;border:1px solid var(--line)}
+#status{font-size:13px;color:var(--muted)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;white-space:nowrap}
+#toast button{font-weight:700}
+@media (max-width:680px){.app{grid-template-columns:minmax(0,1fr);gap:16px;padding-block:16px 80px}h1{margin-bottom:8px}nav{flex-direction:row;overflow-x:auto}nav .label{display:none}h2{font-size:27px}}
+</style>
+<div class="app">
+  <aside style="min-width:0"><h1>Daymark</h1><nav id="nav" aria-label="Views"></nav></aside>
+  <main>
+    <header><h2 id="heading">Today</h2><div class="sub" id="summary"></div></header>
+    <progress id="bar" max="1" value="0" aria-label="Share of tasks completed in this view"></progress>
+    <form class="add" id="add">
+      <input id="title" placeholder="What needs doing?" aria-label="Task title" maxlength="200" required>
+      <input type="date" id="due" aria-label="Due date">
+      <select id="priority" aria-label="Priority"><option value="low">Low priority</option><option value="medium" selected>Medium priority</option><option value="high">High priority</option></select>
+      <input id="project" list="projects" placeholder="Project (optional)" aria-label="Project" maxlength="40">
+      <datalist id="projects"></datalist>
+      <button class="primary" id="submit" disabled>Add task</button>
+    </form>
+    <div class="tools">
+      <input type="search" id="search" placeholder="Search tasks" aria-label="Search tasks">
+      <select id="sort" aria-label="Sort by"><option value="due">Sort by due date</option><option value="priority">Sort by priority</option><option value="new">Newest first</option></select>
+      <button id="clear" hidden>Delete completed</button>
+    </div>
+    <div id="list"></div>
+    <div id="status" role="status">Loading your tasks…</div>
+  </main>
+</div>
+<div id="toast" hidden><span id="toastText"></span><button id="undo">Undo</button></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const KEY="daymark.tasks", RANK={high:0,medium:1,low:2};
+let tasks=new Map(), view="today", editing=null, store=null, ready=false, removed=[], timer;
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(Boolean));return e};
+const status=t=>$("status").textContent=t;
+
+/* storage: private per-person database, else this browser */
+const chains=new Map();
+function persist(id){
+  if(!store){try{localStorage.setItem(KEY,JSON.stringify([...tasks.values()]))}catch{status("This browser is blocking storage. Tasks will be lost when you close the page.")}return}
+  const next=(chains.get(id)||Promise.resolve()).then(()=>{const t=tasks.get(id);return t?store.doc(id).set(t):store.doc(id).delete()})
+    .catch(()=>status("Your last change was not saved. Check your connection and access, then try again."));
+  chains.set(id,next);
+}
+const put=t=>{tasks.set(t.id,t);persist(t.id);render()};
+function remove(list){
+  removed=list;list.forEach(t=>{tasks.delete(t.id);persist(t.id)});
+  $("toastText").textContent=list.length===1?"Task deleted":list.length+" tasks deleted";
+  $("toast").hidden=false;clearTimeout(timer);timer=setTimeout(()=>$("toast").hidden=true,6000);render();
+}
+$("undo").onclick=()=>{removed.forEach(put);removed=[];$("toast").hidden=true};
+
+const VIEWS={today:["Today",t=>t.due&&t.due<=day()],upcoming:["Upcoming",t=>t.due>day()],all:["All tasks",()=>true],done:["Completed",t=>t.done]};
+const inView=t=>view.startsWith("p:")?t.project===view.slice(2):VIEWS[view][1](t);
+function dueLabel(d){
+  if(d===day())return"Today";if(d===day(1))return"Tomorrow";if(d===day(-1))return"Yesterday";
+  return new Date(d+"T00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:d.slice(0,4)===day().slice(0,4)?undefined:"numeric"});
+}
+function row(t){
+  const check=el("input",{type:"checkbox",id:"c-"+t.id,checked:t.done,ariaLabel:"Complete "+t.title});
+  check.onchange=()=>put({...t,done:check.checked});
+  if(editing===t.id)return editor(t);
+  const meta=el("div",{className:"meta"},
+    t.due&&el("span",{className:!t.done&&t.due<day()?"late":"",textContent:(!t.done&&t.due<day()?"Overdue: ":"Due ")+dueLabel(t.due)}),
+    el("span",{className:t.priority,textContent:t.priority[0].toUpperCase()+t.priority.slice(1)+" priority"}),
+    t.project&&el("span",{textContent:t.project}));
+  const edit=el("button",{textContent:"Edit",onclick:()=>{editing=t.id;render()}});
+  const del=el("button",{textContent:"Delete",onclick:()=>remove([t])});
+  return el("li",{className:t.done?"done":""},check,
+    el("div",{},el("div",{className:"name",textContent:t.title}),meta,t.notes&&el("div",{className:"notes",textContent:t.notes})),
+    el("div",{className:"acts"},edit,del));
+}
+function editor(t){
+  const title=el("input",{id:"e-title",className:"wide",value:t.title,required:true,maxLength:200,ariaLabel:"Task title"});
+  const notes=el("textarea",{id:"e-notes",className:"wide",value:t.notes||"",rows:3,maxLength:2000,placeholder:"Notes",ariaLabel:"Notes"});
+  const due=el("input",{id:"e-due",type:"date",value:t.due,ariaLabel:"Due date"});
+  const pri=$("priority").cloneNode(true);pri.id="e-pri";pri.value=t.priority;
+  const proj=el("input",{id:"e-proj",value:t.project,placeholder:"Project",maxLength:40,ariaLabel:"Project"});proj.setAttribute("list","projects");
+  const form=el("form",{className:"edit"},title,notes,due,pri,proj,el("button",{className:"primary",textContent:"Save"}),
+    el("button",{type:"button",textContent:"Cancel",onclick:()=>{editing=null;render()}}));
+  form.onsubmit=e=>{e.preventDefault();if(!title.value.trim())return;editing=null;
+    put({...tasks.get(t.id)||t,title:title.value.trim(),notes:notes.value.trim(),due:due.value,priority:pri.value,project:proj.value.trim()})};
+  return el("li",{},form);
+}
+function render(){
+  const all=[...tasks.values()];
+  const projects=[...new Set(all.map(t=>t.project).filter(Boolean))].sort();
+  if(view.startsWith("p:")&&!projects.includes(view.slice(2)))view="all";
+  const navBtn=(key,label,count)=>{const b=el("button",{onclick:()=>{view=key;editing=null;render()}},el("span",{textContent:label}),el("small",{textContent:count}));b.setAttribute("aria-current",view===key);return b};
+  $("nav").replaceChildren(
+    ...Object.entries(VIEWS).map(([k,[label,f]])=>navBtn(k,label,all.filter(t=>f(t)&&(k==="done"||!t.done)).length)),
+    ...(projects.length?[el("div",{className:"label",textContent:"Projects"})]:[]),
+    ...projects.map(p=>navBtn("p:"+p,p,all.filter(t=>t.project===p&&!t.done).length)));
+  $("projects").replaceChildren(...projects.map(p=>el("option",{value:p})));
+  const scope=all.filter(inView), done=scope.filter(t=>t.done).length;
+  $("heading").textContent=view.startsWith("p:")?view.slice(2):VIEWS[view][0];
+  $("summary").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})+(scope.length?` · ${done} of ${scope.length} done`:"");
+  $("bar").value=scope.length?done/scope.length:0;
+  const q=$("search").value.trim().toLowerCase(), by=$("sort").value;
+  const shown=scope.filter(t=>!q||(t.title+" "+(t.notes||"")+" "+t.project).toLowerCase().includes(q)).sort((a,b)=>
+    (a.done-b.done)||(by==="due"?(a.due||"9999").localeCompare(b.due||"9999")||RANK[a.priority]-RANK[b.priority]:by==="priority"?RANK[a.priority]-RANK[b.priority]:0)||b.created-a.created);
+  $("clear").hidden=!(view==="done"&&done);
+  /* keep an open editor (and what was typed) across live updates */
+  const open=editing&&$("e-title")?.closest("li");
+  if(shown.length){$("list").replaceChildren(el("ul",{},...shown.map(t=>open&&t.id===editing?open:row(t))));return}
+  const msg=!ready?"Loading…":q?"No tasks match your search.":!all.length?"No tasks yet. Add your first one above.":view==="today"?"Nothing due today.":"Nothing here.";
+  $("list").replaceChildren(el("div",{className:"empty"},el("div",{textContent:msg}),
+    ready&&!all.length&&el("button",{textContent:"Add example tasks",onclick:examples})));
+}
+const make=o=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),title:"",notes:"",due:"",priority:"medium",project:"",done:false,created:Date.now(),...o});
+function examples(){
+  [["Example: Send the weekly report",day(),"high","Work"],["Example: Buy groceries",day(),"medium","Home"],["Example: Book a dentist visit",day(2),"low","Personal"]]
+    .forEach(([title,due,priority,project])=>put(make({title,due,priority,project})));
+}
+$("add").onsubmit=e=>{
+  e.preventDefault();const title=$("title").value.trim();if(!title||!ready)return;
+  const project=$("project").value.trim()||(view.startsWith("p:")?view.slice(2):"");
+  const due=$("due").value||(view==="today"?day():"");
+  if(view==="done"||(view==="upcoming"&&!(due>day())))view="all";
+  put(make({title,due,project,priority:$("priority").value}));
+  $("title").value="";$("title").focus();
+};
+$("search").oninput=$("sort").onchange=render;
+$("clear").onclick=()=>remove([...tasks.values()].filter(t=>t.done));
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&editing){editing=null;render()}
+  if(e.key==="n"&&!e.ctrlKey&&!e.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();$("title").focus()}
+});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
+const valid=t=>t&&typeof t.title==="string"&&t.priority in RANK;
+const start=()=>{ready=true;$("submit").disabled=false;render()};
+function local(){
+  try{JSON.parse(localStorage.getItem(KEY)||"[]").filter(valid).forEach(t=>tasks.set(t.id,t))}catch{}
+  status("Saved in this browser only. Press N to add a task.");start();
+}
+async function boot(){
+  render();
+  let db=null,uid=null;
+  try{db=await window.claude?.use("db");const user=await window.claude?.use("user");uid=await user?.id()}catch{}
+  if(!db||!uid)return local();
+  store=db.collection("data/users/"+uid);
+  const slow=setTimeout(()=>status("Can't reach your saved tasks yet. Still trying."),10000);
+  store.onSnapshot(snap=>{
+    tasks=new Map(snap.docs.map(d=>[d.id,d.data()]).filter(([,t])=>valid(t)));
+    if(!snap.metadata.fromCache){clearTimeout(slow);status("Saved to your account and private to you. Press N to add a task.")}
+    if(!ready)start();else render();
+  },()=>{clearTimeout(slow);status("Your saved tasks could not be loaded. Reopen the page to try again.")});
+}
+boot();
+})();
+</script>
+
+</body></html>
